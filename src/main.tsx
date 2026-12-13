@@ -5,6 +5,7 @@ import { createRoot } from 'react-dom/client';
 import './index.css';
 import App from './App.tsx';
 import { posthog } from './lib/analytics.ts';
+import './lib/contentsquare.ts';
 import { queryClient } from './lib/query-client.ts';
 
 createRoot(document.getElementById('root')!).render(

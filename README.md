@@ -65,4 +65,25 @@ Sem `CALLIX_POSTHOG_TOKEN`, o PostHog não é inicializado: nenhum evento é env
 - **Exposição precisa:** o hook do experimento fica no componente do botão (`NextLaunchCta`). Assim, `$feature_flag_called` só é registrado quando o usuário de fato vê o CTA, e não durante o loading ou em caso de erro.
 - **Fallback seguro:** `useExperiment` (`src/lib/experiments.ts`) devolve `control` enquanto as flags carregam ou se a flag retornar um valor desconhecido. Os experimentos e suas variantes ficam tipados num só lugar.
 - **Eventos tipados:** `track()` (`src/lib/analytics.ts`) só aceita eventos e propriedades declarados, o que evita erros de digitação nos nomes.
-- **Trade-off:** o `posthog-js` aumenta o bundle (~420 kB → ~810 kB sem gzip). O _slim bundle_ do PostHog reduziria isso, mas ainda é experimental. Num produto real, valeria carregar o SDK de forma assíncrona ou usar o _bootstrap_ de flags para evitar o _flicker_ entre `control` e `test`.
+- **Trade-off (PostHog):** o `posthog-js` aumenta o bundle (~420 kB → ~810 kB sem gzip). O _slim bundle_ do PostHog reduziria isso, mas ainda é experimental. Num produto real, valeria carregar o SDK de forma assíncrona ou usar o _bootstrap_ de flags para evitar o _flicker_ entre `control` e `test`.
+
+## Mapa de calor (Contentsquare / Hotjar)
+
+O front carrega a tag da [Contentsquare](https://contentsquare.com/) (que hoje inclui o Hotjar) para gerar heatmaps de clique, movimento e scroll.
+
+### Configuração
+
+1. No painel, em **Install Contentsquare on your site**, copie o **Tag ID** e preencha o `.env`:
+   ```bash
+   CALLIX_CONTENTSQUARE_TAG_ID=634f5f81bb80f
+   ```
+2. Rode o app e clique em **Verify installation** no painel.
+3. Crie o heatmap usando a URL do app (ex.: a do deploy).
+
+Sem `CALLIX_CONTENTSQUARE_TAG_ID`, a tag não é carregada.
+
+### Decisões
+
+- **Independente do PostHog:** a tag é carregada em `src/lib/contentsquare.ts`, sem acoplamento com analytics ou experimentos, e só com o Tag ID definido.
+- **Tag via env, não no `index.html`:** o snippet do painel vai no `<head>`; aqui o script é injetado pelo próprio app para ficar opcional por ambiente (mesmo comportamento do snippet, que já é carregado de forma assíncrona).
+- **Página única:** o app não tem rotas, então todos os cliques (inclusive no diálogo de detalhes) caem no heatmap da mesma URL. Com rotas, seria preciso enviar pageviews virtuais à Contentsquare a cada navegação.
