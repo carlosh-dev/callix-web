@@ -1,4 +1,5 @@
 import { Card } from '@/components/ui/card';
+import { track } from '@/lib/analytics';
 import { formatDate, launchTitle } from '../launch.format';
 import type { Launch } from '../launch.types';
 import { LaunchImage } from './launch-image';
@@ -28,7 +29,13 @@ export function LaunchCard({ launch, onSelect }: Props) {
           {/* O ::after estica o botão sobre o card inteiro */}
           <button
             type="button"
-            onClick={() => onSelect(launch)}
+            onClick={() => {
+              track('launch_details_opened', {
+                launch_id: launch.id,
+                source: 'launch_list',
+              });
+              onSelect(launch);
+            }}
             className="text-left outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:ring-[3px] focus-visible:after:ring-ring/50"
           >
             {launchTitle(launch)}

@@ -1,6 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
-import { Calendar, MapPin } from 'lucide-react';
+import { ArrowRight, Calendar, MapPin } from 'lucide-react';
 import { LoadError } from '@/components/load-error';
+import { track } from '@/lib/analytics';
+import { useExperiment } from '@/lib/experiments';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -58,10 +60,44 @@ export function NextLaunch({
             </p>
           )}
         </div>
-        <Button className="mt-auto w-fit" onClick={() => onSelect(data)}>
-          Ver detalhes
-        </Button>
+        <NextLaunchCta launch={data} onSelect={onSelect} />
       </div>
     </Card>
+  );
+}
+
+/**
+ * Teste A/B `next-launch-cta`: o texto do CTA aumenta a abertura dos detalhes?
+ * Fica num componente separado para a exposição ser registrada só quando o
+ * botão aparece de fato (e não durante o loading ou em caso de erro).
+ */
+function NextLaunchCta({
+  launch,
+  onSelect,
+}: {
+  launch: Launch;
+  onSelect: (launch: Launch) => void;
+}) {
+  const variant = useExperiment('next-launch-cta');
+
+  function handleClick() {
+    track('launch_details_opened', {
+      launch_id: launch.id,
+      source: 'next_launch_cta',
+    });
+    onSelect(launch);
+  }
+
+  return (
+    <Button className="mt-auto w-fit" onClick={handleClick}>
+      {variant === 'test' ? (
+        <>
+          Explorar missão
+          <ArrowRight aria-hidden />
+        </>
+      ) : (
+        'Ver detalhes'
+      )}
+    </Button>
   );
 }

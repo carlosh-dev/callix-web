@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { LoadError } from '@/components/load-error';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { track } from '@/lib/analytics';
 import { Skeleton } from '@/components/ui/skeleton';
 import { formatDate, launchTitle } from '../launch.format';
 import type { Launch } from '../launch.types';
@@ -47,7 +48,13 @@ export function LatestLaunch({
       <Button
         variant="outline"
         className="mt-auto"
-        onClick={() => onSelect(data)}
+        onClick={() => {
+          track('launch_details_opened', {
+            launch_id: data.id,
+            source: 'latest_launch',
+          });
+          onSelect(data);
+        }}
       >
         Ver detalhes
       </Button>
